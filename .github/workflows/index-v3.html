@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nesru — Social Network, Auth, API & AI</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f87171;
+      --border: #273549;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .badge { font-size: 0.72rem; background: var(--panel-2); color: var(--accent); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, textarea, select {
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); padding: 8px 12px; font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #061224; border: none; }
+    button.success { background: var(--accent-2); color: #052e16; border: none; }
+    button.danger { background: var(--danger); color: #2b0606; border: none; }
+    .layout {
+      max-width: 1180px; margin: 18px auto; padding: 0 14px;
+      display: grid; grid-template-columns: 280px 1fr 330px; gap: 16px;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
+    .small { font-size: 0.82rem; color: var(--muted); }
+    .post { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .post-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .post-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .chat-box { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding-right: 4px; }
+    .msg { padding: 8px 10px; border-radius: 10px; font-size: 0.86rem; max-width: 90%; }
+    .msg.user { background: #1d4ed8; align-self: flex-end; }
+    .msg.ai { background: var(--panel-2); border: 1px solid var(--border); align-self: flex-start; }
+    pre {
+      background: #060b16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 0.78rem; overflow-x: auto; color: #cbd5e1;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .row input, .row select { flex: 1; min-width: 130px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tabs button.active { background: var(--accent); color: #061224; border: none; }
+    .status-pill { display: block; margin-top: 6px; font-size: 0.78rem; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Nesru Social</span>
+      <span class="badge">Auth • Bearer JWT • PWA • API • AI</span>
+    </div>
+    <div class="actions">
+      <span id="headerUser" class="small">Nesru (nesrumichael@gmail.com)</span>
+      <button id="installBtn" class="primary">Install App</button>
+      <button id="downloadBtn" class="success">Download (.html)</button>
+      <button id="resetApiBtn">Reset API</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside>
+      <div class="card">
+        <h3>Account (Signup / Login)</h3>
+        <div class="tabs">
+          <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Login</button>
+          <button id="tabSignup" onclick="switchAuthTab('signup')">Signup</button>
+          <button id="logoutBtn" class="danger" onclick="logoutUser()">Logout</button>
+        </div>
+
+        <div id="loginForm">
+          <div class="row"><input id="loginId" value="nesrumichael@gmail.com" placeholder="Email ykn Bilbila (+251...)" /></div>
+          <div class="row"><input id="loginPass" type="password" value="Nesru@2026" placeholder="Password" /></div>
+          <div class="row"><button class="primary" style="width:100%;" onclick="handleLogin()">Login (Seeni)</button></div>
+        </div>
+
+        <div id="signupForm" style="display:none;">
+          <div class="row"><input id="regName" value="Nesru" placeholder="Maqaa Guutuu" /></div>
+          <div class="row"><input id="regEmail" value="nesrumichael@gmail.com" placeholder="Email" /></div>
+          <div class="row"><input id="regPhone" value="+251923502787" placeholder="Bilbila (+251...)" /></div>
+          <div class="row"><input id="regPass" type="password" placeholder="Password haaraa" /></div>
+          <div class="row"><button class="success" style="width:100%;" onclick="handleSignup()">Signup (Galmaa'i)</button></div>
+        </div>
+
+        <div id="authNotice" class="status-pill">Default account: nesrumichael@gmail.com / +251923502787</div>
+      </div>
+
+      <div class="card">
+        <h3>Profile & Token Status</h3>
+        <p><strong>Maqaa:</strong> <span id="pName">Nesru</span></p>
+        <p class="small"><strong>Email:</strong> <span id="pEmail">nesrumichael@gmail.com</span></p>
+        <p class="small"><strong>Bilbila:</strong> <span id="pPhone">+251923502787</span></p>
+        <p class="small"><strong>Bearer Token:</strong> <span id="pTokenStatus">Qophaa'eera</span></p>
+        <div class="row">
+          <input id="apiBaseInput" value="https://social-nesru-production-cde7f342.up.railway.app/api/v1" placeholder="Backend URL" />
+        </div>
+        <div class="row">
+          <button id="saveUrlBtn" class="primary">Save & Connect</button>
+          <button id="useLocalBtn">Local Mode</button>
+        </div>
+        <div id="connStatus" class="status-pill">Backend URL qophaa'eera.</div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="card">
+        <h3>Maxxansa Haaraa (Bearer Protected)</h3>
+        <textarea id="postInput" rows="3" style="width:100%;" placeholder="Maaltu yaada kee keessa jira, Nesru?"></textarea>
+        <div class="row">
+          <select id="postTopic">
+            <option value="Hawaasa">Hawaasa</option>
+            <option value="Teknooloojii">Teknooloojii</option>
+            <option value="AI & Data">AI & Data</option>
+          </select>
+          <button id="publishBtn" class="primary">Maxxansi (POST)</button>
+        </div>
+        <div id="moderationNotice" class="small" style="margin-top:6px; color:#4ade80;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Timeline / Feed</h3>
+        <input id="searchInput" style="width:100%;" placeholder="Maxxansa ykn mata-duree barbaadi..." />
+        <div id="feedList"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h3>Nesru AI Assistant</h3>
+        <div id="chatBox" class="chat-box">
+          <div class="msg ai">Akkam Nesru! Bearer token header sirriitti qindaa'eera. Gaaffii qabdaa?</div>
+        </div>
+        <div class="row">
+          <input id="chatInput" placeholder="AI gaafadhu..." />
+          <button id="sendChatBtn" class="primary">Ergii</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Auth & API State (JSON)</h3>
+        <pre id="apiPreview"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const DEFAULT_USER = {
+      id: "u_nesru_1",
+      name: "Nesru",
+      email: "nesrumichael@gmail.com",
+      phone: "+251923502787",
+      password: "Nesru@2026"
+    };
+
+    const AI_CONFIG = { externalEndpoint: null, apiKey: null };
+    const STORAGE_KEY = "nesru_social_auth_full_v2";
+    const URL_KEY = "nesru_social_backend_url_v1";
+    const TOKEN_KEY = "nesru_social_bearer_token_v1";
+    const DEFAULT_BACKEND_URL = "https://social-nesru-production-cde7f342.up.railway.app/api/v1";
+
+    function initSavedUrl() {
+      const saved = localStorage.getItem(URL_KEY);
+      document.getElementById("apiBaseInput").value = saved !== null ? saved : DEFAULT_BACKEND_URL;
+    }
+
+    function getApiBase() {
+      return document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
+    }
+
+    function getAuthToken() {
+      const storedToken = localStorage.getItem(TOKEN_KEY);
+      if (storedToken) return storedToken;
+      const st = loadLocal();
+      return (st.sessionUser && st.sessionUser.token) ? st.sessionUser.token : "";
+    }
+
+    function setAuthToken(token) {
+      if (token) {
+        localStorage.setItem(TOKEN_KEY, token);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+    }
+
+    function buildAuthHeaders(extra = {}) {
+      const token = getAuthToken();
+      return {
+        "Content-Type": "application/json",
+        ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+        ...extra
+      };
+    }
+
+    function setAuthNotice(msg, isErr = false) {
+      const el = document.getElementById("authNotice");
+      el.textContent = msg;
+      el.style.color = isErr ? "#f87171" : "#4ade80";
+    }
+
+    function setConnStatus(msg, isErr = false) {
+      const el = document.getElementById("connStatus");
+      el.textContent = msg;
+      el.style.color = isErr ? "#f87171" : "#4ade80";
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      const initial = {
+        users: [DEFAULT_USER],
+        sessionUser: {
+          id: DEFAULT_USER.id,
+          name: DEFAULT_USER.name,
+          email: DEFAULT_USER.email,
+          phone: DEFAULT_USER.phone,
+          token: "local-token-nesru"
+        },
+        posts: [
+          {
+            id: "p_1",
+            author: DEFAULT_USER.name,
+            contact: `${DEFAULT_USER.email} • ${DEFAULT_USER.phone}`,
+            topic: "Teknooloojii",
+            text: "POST /posts amma Bearer token sirriitti qabatee erga.",
+            likes: 1,
+            createdAt: new Date().toISOString()
+          }
+        ]
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      if (!localStorage.getItem(TOKEN_KEY)) {
+        setAuthToken(initial.sessionUser.token);
+      }
+      return initial;
+    }
+
+    function saveLocal(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("signupForm").style.display = isLogin ? "none" : "block";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabSignup").classList.toggle("active", !isLogin);
+    }
+
+    async function handleSignup() {
+      const name = document.getElementById("regName").value.trim() || "Nesru";
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPass").value;
+      if (!email || !phone || !password) {
+        return setAuthNotice("Email, bilbila, fi password guuti.", true);
+      }
+
+      const base = getApiBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/auth/signup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, password })
+          });
+          const data = await res.json();
+          if (res.ok && data.user) {
+            const token = data.token || data.access_token || "";
+            setAuthToken(token);
+            const st = loadLocal();
+            st.sessionUser = { ...data.user, token };
+            saveLocal(st);
+            setAuthNotice(`Backend irratti galmaa'eera (JWT saved): ${data.user.email}`);
+            await renderAll();
+            return;
+          } else {
+            return setAuthNotice(data.error || "Signup backend irratti hin milkoofne.", true);
+          }
+        } catch (_) {}
+      }
+
+      const st = loadLocal();
+      const exists = st.users.find(u => u.email === email || u.phone === phone);
+      if (exists) return setAuthNotice("Account email ykn bilbila kanaan duraan jira.", true);
+      const token = "local-token-" + Date.now();
+      const newUser = { id: "u_" + Date.now(), name, email, phone, password };
+      st.users.push(newUser);
+      st.sessionUser = { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, token };
+      setAuthToken(token);
+      saveLocal(st);
+      setAuthNotice(`Galmaa'eera (Signup success): ${email}`);
+      await renderAll();
+    }
+
+    async function handleLogin() {
+      const identifier = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("loginPass").value;
+      if (!identifier || !password) return setAuthNotice("Email/bilbila fi password galchi.", true);
+
+      const base = getApiBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier, password })
+          });
+          const data = await res.json();
+          if (res.ok && data.user) {
+            const token = data.token || data.access_token || "";
+            setAuthToken(token);
+            const st = loadLocal();
+            st.sessionUser = { ...data.user, token };
+            saveLocal(st);
+            setAuthNotice(`Backend irratti seeneera (JWT saved): ${data.user.email}`);
+            await renderAll();
+            return;
+          } else {
+            return setAuthNotice(data.error || "Login hin milkoofne.", true);
+          }
+        } catch (_) {}
+      }
+
+      const st = loadLocal();
+      const idLower = identifier.toLowerCase();
+      const found = st.users.find(u => (u.email.toLowerCase() === idLower || u.phone === identifier) && u.password === password);
+      if (!found) return setAuthNotice("Email/bilbila ykn password sirrii miti.", true);
+      const token = "local-token-" + Date.now();
+      st.sessionUser = { id: found.id, name: found.name, email: found.email, phone: found.phone, token };
+      setAuthToken(token);
+      saveLocal(st);
+      setAuthNotice(`Seeneera (Login success): ${found.email}`);
+      await renderAll();
+    }
+
+    async function logoutUser() {
+      const st = loadLocal();
+      st.sessionUser = null;
+      setAuthToken("");
+      saveLocal(st);
+      setAuthNotice("Ba'eera (Logged out — Token haqameera).");
+      await renderAll();
+    }
+
+    const NesruAPI = {
+      async getPosts() {
+        const base = getApiBase();
+        if (base) {
+          try {
+            const res = await fetch(`${base}/posts`, {
+              headers: buildAuthHeaders()
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            setConnStatus(`Connected: ${base}`);
+            return Array.isArray(data) ? data : (data.posts || []);
+          } catch (_) {
+            setConnStatus(`Backend hin argamne (${base}) — Local mode.`, true);
+            return loadLocal().posts;
+          }
+        }
+        setConnStatus("Mode: Local API (localStorage)");
+        return loadLocal().posts;
+      },
+      async createPost(text, topic) {
+        const st = loadLocal();
+        const actor = st.sessionUser;
+        if (!actor || !getAuthToken()) {
+          setAuthNotice("Maxxansuuf jalqaba Login godhi (Bearer token hin jiru).", true);
+          return null;
+        }
+
+        const base = getApiBase();
+        if (base) {
+          try {
+            const res = await fetch(`${base}/posts`, {
+              method: "POST",
+              headers: buildAuthHeaders(),
+              body: JSON.stringify({
+                text,
+                topic,
+                author: actor.name,
+                contact: `${actor.email} • ${actor.phone}`
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              setAuthNotice(data.error || `POST /posts dogoggora (${res.status})`, true);
+              return null;
+            }
+            return data;
+          } catch (_) {}
+        }
+
+        const post = {
+          id: "p_" + Date.now(),
+          author: actor.name,
+          contact: `${actor.email} • ${actor.phone}`,
+          topic,
+          text,
+          likes: 0,
+          createdAt: new Date().toISOString()
+        };
+        st.posts.unshift(post);
+        saveLocal(st);
+        return post;
+      },
+      async likePost(id) {
+        const base = getApiBase();
+        if (base) {
+          try {
+            const res = await fetch(`${base}/posts/${id}/like`, {
+              method: "POST",
+              headers: buildAuthHeaders()
+            });
+            if (res.ok) return;
+          } catch (_) {}
+        }
+        const st = loadLocal();
+        const p = st.posts.find(item => item.id === id);
+        if (p) p.likes += 1;
+        saveLocal(st);
+      }
+    };
+
+    const NesruAI = {
+      moderate(text) {
+        const blocked = ["spam-link-xyz", "scam-token"];
+        const found = blocked.some(w => text.toLowerCase().includes(w));
+        return { safe: !found, reason: found ? "Qabiyyee shakkisiisaa" : "Qulqulluu (AI Verified)" };
+      },
+      rankPosts(posts) {
+        return [...posts].sort((a, b) => (b.likes * 2 + new Date(b.createdAt).getTime()) - (a.likes * 2 + new Date(a.createdAt).getTime()));
+      },
+      async ask(prompt) {
+        if (AI_CONFIG.externalEndpoint) {
+          const res = await fetch(AI_CONFIG.externalEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(AI_CONFIG.apiKey ? { "Authorization": `Bearer ${AI_CONFIG.apiKey}` } : {})
+            },
+            body: JSON.stringify({ prompt })
+          });
+          const data = await res.json();
+          return data.reply || JSON.stringify(data);
+        }
+        const st = loadLocal();
+        const u = st.sessionUser;
+        const tok = getAuthToken();
+        return `Session: ${u ? `${u.name} (${u.email})` : "Logged out"} | Bearer: ${tok ? "Active" : "Missing"}. Gaaffii "${prompt}" irratti gargaaruuf qophiidha.`;
+      }
+    };
+
+    async function renderAll() {
+      const st = loadLocal();
+      const u = st.sessionUser;
+      const tok = getAuthToken();
+      document.getElementById("headerUser").textContent = u ? `${u.name} (${u.email})` : "Logged out";
+      document.getElementById("pName").textContent = u ? u.name : "Logged out";
+      document.getElementById("pEmail").textContent = u ? u.email : "-";
+      document.getElementById("pPhone").textContent = u ? u.phone : "-";
+      document.getElementById("pTokenStatus").textContent = tok ? `Bearer ${tok.slice(0, 14)}...` : "Hin jiru (Login godhi)";
+
+      const posts = await NesruAPI.getPosts();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const ranked = NesruAI.rankPosts(posts).filter(p =>
+        !query || p.text.toLowerCase().includes(query) || p.topic.toLowerCase().includes(query)
+      );
+
+      document.getElementById("feedList").innerHTML = ranked.map(p => `
+        <div class="post">
+          <div class="post-meta">
+            <span><strong>${escapeHtml(p.author)}</strong> • ${escapeHtml(p.topic)}</span>
+            <span>${new Date(p.createdAt).toLocaleTimeString()}</span>
+          </div>
+          <div>${escapeHtml(p.text)}</div>
+          <div class="small">${escapeHtml(p.contact)}</div>
+          <div class="post-actions">
+            <button onclick="handleLike('${p.id}')">Like (${p.likes})</button>
+          </div>
+        </div>
+      `).join("") || `<p class="small" style="margin-top:10px;">Maxxansi hin argamne.</p>`;
+
+      document.getElementById("apiPreview").textContent = JSON.stringify({
+        sessionUser: u ? { id: u.id, name: u.name, email: u.email, phone: u.phone } : null,
+        authorizationHeader: tok ? `Bearer ${tok.slice(0, 18)}...` : null,
+        backendUrl: getApiBase() || "local://nesru_social_auth_full_v2",
+        postsCount: ranked.length
+      }, null, 2);
+    }
+
+    async function handleLike(id) {
+      await NesruAPI.likePost(id);
+      await renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.getElementById("saveUrlBtn").addEventListener("click", async () => {
+      localStorage.setItem(URL_KEY, getApiBase());
+      await renderAll();
+    });
+
+    document.getElementById("useLocalBtn").addEventListener("click", async () => {
+      document.getElementById("apiBaseInput").value = "";
+      localStorage.setItem(URL_KEY, "");
+      await renderAll();
+    });
+
+    document.getElementById("publishBtn").addEventListener("click", async () => {
+      const input = document.getElementById("postInput");
+      const topic = document.getElementById("postTopic").value;
+      const text = input.value.trim();
+      if (!text) return;
+      const check = NesruAI.moderate(text);
+      document.getElementById("moderationNotice").textContent = `AI Moderation: ${check.reason}`;
+      if (!check.safe) return;
+      const created = await NesruAPI.createPost(text, topic);
+      if (created) {
+        input.value = "";
+        await renderAll();
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => renderAll());
+    document.getElementById("resetApiBtn").addEventListener("click", async () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      loadLocal();
+      await renderAll();
+    });
+
+    document.getElementById("sendChatBtn").addEventListener("click", sendMessage);
+    document.getElementById("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    async function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
+      input.value = "";
+      const reply = await NesruAI.ask(text);
+      chatBox.innerHTML += `<div class="msg ai">${escapeHtml(reply)}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("Browser menu (⋮) irraa 'Install app' ykn 'Add to Home screen' cuqaasuun install godhi.");
+      }
+    });
+
+    const manifestData = {
+      name: "Nesru Social Network",
+      short_name: "Nesru",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0b1120",
+      theme_color: "#0f172a"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(link);
+
+    initSavedUrl();
+    renderAll();
+  </script>
+</body>
+</html>
